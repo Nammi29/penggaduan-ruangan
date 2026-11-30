@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Room Usage &amp; Facility Reports – Informatics, UPS Tegal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="ff" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="side">
+      <div class="sbrand"><div class="logo-sm" role="img" aria-label="Pancasakti University logo"></div>
+        <div class="brand"><b>UPS Tegal</b><span>Building F · Informatics</span></div></div>
+      <nav class="snav" aria-label="Main">
+        <button class="nl on" type="button" data-page="dashboard"><i aria-hidden="true">▦</i>Dashboard</button>
+        <button class="nl" type="button" data-page="rooms"><i aria-hidden="true">▤</i>Rooms</button>
+        <button class="nl" type="button" data-page="schedule"><i aria-hidden="true">◷</i>Schedule</button>
+        <button class="nl" type="button" data-page="reports"><i aria-hidden="true">⚠</i>Reports</button>
+        <button class="nl" type="button" data-page="admin" data-admin><i aria-hidden="true">⚙</i>Admin</button>
+      </nav>
+      <p class="sbottom">Schedules, rooms, and reports are stored in this browser only.</p>
+    </aside>
+
+    <div class="mainarea">
+      <header class="topbar">
+        <div class="crumb"><span>Building F</span><span aria-hidden="true">/</span><b id="crumb">Dashboard</b></div>
+        <span class="rolebadge" id="roleBadge">User</span>
+        <div class="rolebox" role="group" aria-label="Choose view"><button class="rolebtn on" id="roleUser" type="button" aria-pressed="true">User</button><button class="rolebtn" id="roleAdmin" type="button" aria-pressed="false">Admin</button></div>
+        <button class="tbtn" id="btnCmd" type="button" aria-label="Open command palette (Ctrl K)" title="Ctrl + K">⌕</button>
+        <button class="tbtn" id="btnTema" type="button" aria-label="Switch light or dark theme">◐</button>
+        <button class="tbtn devbtn" id="btnDev" type="button" aria-label="Developer info (Namm_)" title="Developer info (Namm_)"><span class="dev-icon" aria-hidden="true">&lt;/&gt;</span></button>
+      </header>
+
+      <main class="content">
+        <section class="page on" id="page-dashboard">
+          <div class="phead"><div><h1>Dashboard</h1><p class="sub">Room usage, availability, and facility reports for Building F at a glance.</p></div>
+            <div class="pact"><button class="btn sm" type="button" data-claim>Claim a room</button><button class="btn sm" type="button" id="btnNewReport" data-user>Create report</button></div></div>
+          <div class="rmstats" id="rmStats"></div>
+          <section class="stats" aria-label="Report summary">
+            <div class="stat"><b id="sTotal">0</b><span>Total reports</span></div>
+            <div class="stat"><b id="sBaru">0</b><span>New</span></div>
+            <div class="stat"><b id="sProses">0</b><span>In progress</span></div>
+            <div class="stat"><b id="sSelesai">0</b><span>Done</span></div>
+          </section>
+          <div class="dgrid">
+            <section class="card"><h2>Room condition</h2>
+              <div class="ringrow"><div class="ring" id="ring" role="img" aria-label="Share of rooms in good condition"><b id="ringVal">100%</b><span>rooms OK</span></div>
+                <div><p class="sub" style="margin:0 0 8px">Rooms with no open report count as OK. Open reports are listed below.</p>
+                  <span class="cond safe" id="condBadge">Condition: Safe · 11/11 rooms OK</span></div></div>
+              <div id="recentList"></div>
+            </section>
+            <section class="card"><h2>Today’s classes</h2><p class="sub">Which room is used, and when.</p><div id="todayList"></div></section>
+          </div>
+        </section>
+
+        <section class="page" id="page-rooms">
+          <div class="phead"><div><h1>Rooms &amp; availability</h1><p class="sub">All rooms are listed below. Tap a room to see its status and reports. Left edge: green is good, orange has open reports, red is urgent.</p></div></div>
+          <div class="rfbar" hidden></div>
+          <section class="card">
+            <div class="rooms" id="rooms"></div>
+            <div class="qrbar" data-admin><button class="btn sm" id="btnQr" type="button">Door QR codes</button></div>
+            <div class="qrpanel" id="qrPanel" data-admin hidden>
+              <label for="qrUrl">Website address for the QR codes</label>
+              <input id="qrUrl" placeholder="Paste this website’s address">
+              <p class="sub" style="margin-top:8px">Print and stick them on the doors. Scanning one opens the report form with the room already filled in.</p>
+              <div class="qrgrid" id="qrGrid"></div>
+            </div>
+          </section>
+          <section class="card"><h2>All rooms</h2><p class="sub">Every room, its capacity, facilities, live status, and open report count.</p>
+            <div class="tablewrap"><table class="sched"><thead><tr><th>Room</th><th>Capacity</th><th>Facilities</th><th>Status</th><th>Open reports</th><th></th></tr></thead>
+              <tbody id="allRoomsBody"></tbody></table></div></section>
+          <section class="card"><div class="rmdetail" id="rmDetail"></div></section>
+        </section>
+
+        <section class="page" id="page-schedule">
+          <div class="phead"><div><h1>Schedule &amp; room claims</h1><p class="sub">Claim a room for a date and time, or check the weekly class schedule. Clashes are blocked automatically.</p></div>
+            <button class="btn sm" type="button" data-claim>Claim a room</button></div>
+          <div class="rfbar" hidden></div>
+          <section class="card"><h2>Room claims</h2><p class="sub">Upcoming claims by date. Pick a room on the Rooms page to filter.</p>
+            <div class="tablewrap"><table class="sched"><thead><tr><th>Date</th><th>Time</th><th>Course</th><th>Lecturer</th><th>Class</th><th>Sem</th><th>Room</th><th>Status</th></tr></thead><tbody id="claimBody"></tbody></table></div></section>
+          <section class="card" id="jadwal"><h2>Weekly class schedule</h2>
+            <div class="daytabs" id="dayTabs" role="group" aria-label="Choose day"></div>
+            <div class="tablewrap"><table class="sched"><thead><tr><th>Time</th><th>Course</th><th>Lecturer</th><th>Class</th><th>Sem</th><th>Room</th><th>Status</th></tr></thead><tbody id="schedBody"></tbody></table></div></section>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="phead"><div><h1 id="listTitle">Reports</h1><p class="sub">Report a shortage or damage in a room, back existing tickets, and track their status.</p></div>
+            <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="New">New</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select></div>
+          <div class="rfbar" hidden></div>
+          <section class="card reports" id="daftar">
+            <div class="tools"><input id="fCari" type="search" placeholder="Search ticket, name, or keyword" aria-label="Search reports"><select id="fSort" aria-label="Sort"><option value="baru">Newest</option><option value="urgensi">Highest urgency</option></select><button class="btn sm" id="btnRekap" type="button" data-admin>Copy recap</button></div>
+            <div id="list"></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-admin">
+          <div class="phead"><div><h1>Admin console</h1><p class="sub">Add, edit, and delete room claims, weekly classes, and rooms. Report status and deletion are on the Reports page.</p></div><span class="tag s-prog">Admin</span></div>
+          <section class="card" id="adminPanel">
+            <div class="daytabs" id="admTabs" role="group" aria-label="Manage"><button class="daytab on" type="button" data-adm="claims">Room claims</button><button class="daytab" type="button" data-adm="sched">Weekly classes</button><button class="daytab" type="button" data-adm="rooms">Rooms</button><button class="daytab" type="button" data-adm="sec">Security</button></div>
+            <div id="admBody"></div>
+            <div id="admSec" hidden><div class="admin-grid">
+              <div><label for="pinBaru">Change admin PIN</label><input id="pinBaru" inputmode="numeric" maxlength="8" placeholder="4–8 digits"><button class="btn sm" id="btnPin" type="button">Save new PIN</button></div>
+              <div><label>Current view</label><p class="sub">Signed in as admin. Default PIN is 1234.</p><button class="btn sm" id="btnLogout" type="button">Switch to user view</button></div>
+            </div></div>
+          </section>
+        </section>
+      </main>
+
+      <footer>
+        <div class="logo-sm" role="img" aria-label="Pancasakti University logo"></div>
+        <span>Informatics Study Program, Universitas Pancasakti Tegal.</span>
+        <span class="credit">Developed by <b>Namm_</b></span>
+      </footer>
+    </div>
+  </div>
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="sheet" id="formCard" data-user role="dialog" aria-modal="true" aria-label="New report"
+    aria-hidden="true">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div class="sheet-title"><span class="sheet-icon" aria-hidden="true">✎</span>
+        <div>
+          <h2>New Report</h2>
+          <p class="sub">Fill in the details clearly.</p>
+        </div>
+      </div>
+      <button class="sheet-close" id="btnCloseSheet" type="button" aria-label="Close new report">×</button>
+    </div>
+    <div class="sheet-body">
+      <div id="form">
+        <div class="form-grid">
+          <div class="field"><label for="fNama">Reporter name</label><input id="fNama" maxlength="60"
+              placeholder="Full name" autocomplete="name"></div>
+          <div class="field"><label for="fNim">Student / staff ID <span class="muted">(optional)</span></label><input
+              id="fNim" maxlength="24" placeholder="Example: 4122500xxx" inputmode="numeric"></div>
+          <div class="field"><label for="fRoom">Room</label><select id="fRoom"></select></div>
+          <div class="field"><label for="fKat">Category</label><select id="fKat">
+              <option>Damage</option>
+              <option>Shortage</option>
+              <option>Cleanliness</option>
+              <option>Other</option>
+            </select></div>
+          <div class="field"><label for="fUrg">Urgency</label><select id="fUrg">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+            </select></div>
+          <div class="field"><label for="fFas">Facility</label><select id="fFas">
+              <option>AC</option>
+              <option>Projector</option>
+              <option>Computer / PC</option>
+              <option>Network / Wi-Fi / LAN</option>
+              <option>Power / Outlets</option>
+              <option>Lights</option>
+              <option>Desks / Chairs</option>
+              <option>Whiteboard</option>
+              <option>Doors / Windows</option>
+              <option>Other</option>
+            </select></div>
+          <div class="field full"><label for="fDesk">Problem description <span class="counter"
+                id="deskCount">0/500</span></label><textarea id="fDesk" maxlength="500"
+              placeholder="Describe the condition, number of units, and since when."></textarea></div>
+        </div>
+        <div class="hint" id="saran" hidden></div>
+        <div class="hint warn" id="dup" hidden></div>
+        <label class="upload" for="fFoto"><span class="upload-icon" aria-hidden="true">📎</span><span><b>Photo
+              evidence</b><small>Optional · image only</small></span></label>
+        <input id="fFoto" class="sr-only" type="file" accept="image/*">
+        <img id="prev" class="prev" alt="Photo preview">
+        <div class="sheet-foot"><button class="btn" id="btnKirim" type="button">Submit Report</button></div>
+      </div>
+    </div>
+  </section>
+  <button class="fab" id="btnFab" type="button" data-user aria-label="Create report">+ Report</button>
+  <div class="devmodal" id="devModal" hidden>
+    <div class="devbox" role="dialog" aria-modal="true" aria-label="Developer info"><div class="sheet-head"><div class="sheet-title"><span class="sheet-icon" aria-hidden="true">&lt;/&gt;</span><div><h2>Developer info</h2><p class="sub">Who built this app.</p></div></div><button class="sheet-close" id="btnDevClose" type="button" aria-label="Close">×</button></div><div class="sheet-body dev-body">
+      <img class="devavatar" src="ff.jpg" alt="Namm_">
+      <h3>Namm_</h3>
+      <p class="devrole">Developer</p>
+      <p class="sub">Campus Facility Reports for Informatics Study Program, Universitas Pancasakti Tegal.</p>
+      <div class="devmeta"><span>Building F</span><span>Informatics</span><span>Local storage</span></div></div>
+    </div>
+  </div>
+  <div class="devmodal" id="fmModal" hidden>
+    <div class="devbox fmbox" role="dialog" aria-modal="true" aria-label="Form"><div class="sheet-head"><div class="sheet-title"><span class="sheet-icon" aria-hidden="true">▤</span><div><h2 id="fmTitle"></h2><p class="sub">Fill in the details clearly.</p></div></div><button class="sheet-close" id="fmClose" type="button" aria-label="Close">×</button></div><div class="sheet-body"><form id="fmForm" class="crud"></form><div class="hint" id="fmHint" hidden></div></div></div>
+  </div>
+  <div class="pinmodal" id="pinModal" hidden>
+    <div class="pinbox" role="dialog" aria-modal="true" aria-label="Admin sign in">
+      <div class="sheet-head"><div class="sheet-title"><span class="sheet-icon" aria-hidden="true">🔒</span><div><h2>Admin sign in</h2><p class="sub">Enter the admin PIN to continue.</p></div></div><button class="sheet-close" data-close="pinModal" type="button" aria-label="Close">×</button></div><div class="sheet-body"><input id="pinIn" type="password"
+        inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+      <div class="pinactions"><button class="btn sm" id="pinCancel" type="button">Cancel</button><button class="btn sm"
+          id="pinOk" type="button">Sign in</button></div></div>
+    </div>
+  </div>
+  <div class="pinmodal" id="confirmModal" hidden>
+    <div class="pinbox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+      <div class="sheet-head"><div class="sheet-title"><span class="sheet-icon" aria-hidden="true">⌫</span><div><h2 id="confirmTitle">Confirm delete</h2><p class="sub" id="confirmSub">This cannot be undone.</p></div></div><button class="sheet-close" data-close="confirmModal" type="button" aria-label="Close">×</button></div>
+      <div class="sheet-body"><p class="confirm-msg" id="confirmMsg"></p>
+        <div class="pinactions"><button class="btn sm" id="confirmCancel" type="button">Cancel</button><button class="btn sm del" id="confirmOk" type="button">Delete</button></div></div>
+    </div>
+  </div>
+  <div class="cmd" id="cmd" hidden>
+    <div class="cmdbox" role="dialog" aria-label="Command palette"><div class="sheet-head"><div class="sheet-title"><span class="sheet-icon" aria-hidden="true">⌕</span><div><h2>Command palette</h2><p class="sub">Jump to a page or filter a room.</p></div></div><button class="sheet-close" data-close="cmd" type="button" aria-label="Close">×</button></div><input id="cmdIn"
+        placeholder="Type a command or room name…" autocomplete="off">
+      <ul id="cmdList"></ul>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="rooms.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

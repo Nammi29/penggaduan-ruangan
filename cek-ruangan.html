@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cek Ruangan – Informatika UPS Tegal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cekwrap{max-width:760px;margin:0 auto;padding:26px 16px 60px}
+    .status-panel{display:flex;gap:16px;align-items:center;margin-top:18px;padding:18px;border:1px solid var(--border);border-left:4px solid var(--muted);border-radius:8px;background:var(--field);transition:background .2s,border-color .2s}
+    .status-panel[data-state="free"]{border-left-color:var(--selesai);background:var(--selesai-bg)}
+    .status-panel[data-state="busy"]{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--surface))}
+    .status-panel[data-state="warn"]{border-left-color:var(--accent);background:var(--baru-bg)}
+    .status-dot{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border)}
+    .status-dot span{width:16px;height:16px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 6px color-mix(in srgb,var(--muted) 16%,transparent)}
+    .status-panel[data-state="free"] .status-dot span{background:var(--selesai);box-shadow:0 0 0 6px color-mix(in srgb,var(--selesai) 20%,transparent)}
+    .status-panel[data-state="busy"] .status-dot span{background:var(--danger);box-shadow:0 0 0 6px color-mix(in srgb,var(--danger) 20%,transparent)}
+    .status-copy{flex:1;min-width:0}
+    .status-copy h2{margin:0;font-size:22px}
+    .status-copy .sub{margin:2px 0 0}
+    .connrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+    .conn{display:inline-flex;gap:7px;align-items:center}
+    .conn i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+    .conn.on i{background:var(--selesai)}
+    .conn.off i{background:var(--danger)}
+    .log{display:grid;gap:8px}
+    .logrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--field);font-size:13px}
+    .logrow b{font-family:"Chakra Petch",system-ui,sans-serif}
+    .setup{font-size:13px;color:var(--muted);line-height:1.6}
+    .setup code{background:var(--field);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px}
+    @media(max-width:520px){.status-panel{align-items:flex-start}.status-panel .tag{margin-left:0}}
+  </style>
+</head>
+
+<body>
+  <div class="cekwrap">
+    <header class="phead">
+      <div><h1>Cek Ruangan</h1><p class="sub">Status ruangan langsung dari sensor IR (Arduino Uno + ESP-01).</p></div>
+      <button class="btn sm" id="btnRefresh" type="button">Refresh sekarang</button>
+    </header>
+
+    <section class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label for="roomSelect">Ruangan</label>
+          <select id="roomSelect"></select>
+        </div>
+        <div class="field">
+          <label for="modeInfo">Mode</label>
+          <p class="sub" id="modeInfo" style="margin:0;padding:9px 0">Live dari ESP-01</p>
+        </div>
+      </div>
+      <div class="status-panel" id="statusPanel" data-state="warn">
+        <div class="status-dot"><span></span></div>
+        <div class="status-copy">
+          <h2 id="statusText">Menghubungkan…</h2>
+          <p class="sub" id="statusDetail">Menunggu data pertama dari ESP-01.</p>
+        </div>
+        <span class="tag s-new" id="statusTag">—</span>
+      </div>
+      <div class="connrow">
+        <span class="conn" id="conn"><i></i><span id="connText">Menghubungkan…</span></span>
+        <span id="updated">Diperbarui: —</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat perubahan</h2>
+      <p class="sub">Perubahan status tersimpan di browser ini saja.</p>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section class="card">
+      <h2>Pengaturan cepat</h2>
+      <p class="setup">Alamat backend ada di variabel <code>API_URL</code> pada <code>cek-ruangan.js</code>.
+        Untuk uji tanpa perangkat, ubah <code>DEMO</code> menjadi <code>true</code>.
+        Upload <code>api.php</code> ke hosting yang mendukung PHP, lalu ganti <code>$TOKEN</code> dengan token rahasia yang sama seperti di sketch Arduino.</p>
+    </section>
+  </div>
+
+  <script src="cek-ruangan.js"></script>
+</body>
+
+</html>
